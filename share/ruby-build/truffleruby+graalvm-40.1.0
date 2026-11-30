@@ -1,0 +1,16 @@
+platform="$(uname -s)-$(uname -m)"
+case $platform in
+Linux-x86_64)
+  install_package "truffleruby+graalvm-40.1.0" "https://github.com/truffleruby/truffleruby/releases/download/graal-40.1.0/truffleruby-jvm-40.1.0-linux-amd64.tar.gz#8dd09c4a35e79bf238a962db6603230c2767643e528a66c1632411ae2b8fbf8a" truffleruby
+  ;;
+Linux-aarch64)
+  install_package "truffleruby+graalvm-40.1.0" "https://github.com/truffleruby/truffleruby/releases/download/graal-40.1.0/truffleruby-jvm-40.1.0-linux-aarch64.tar.gz#3efd2d1a8393dabc1a2135ca45bc2fdbf0028ad86c57fadae618f2e7ed489023" truffleruby
+  ;;
+Darwin-arm64)
+  install_package "truffleruby+graalvm-40.1.0" "https://github.com/truffleruby/truffleruby/releases/download/graal-40.1.0/truffleruby-jvm-40.1.0-macos-aarch64.tar.gz#cdce6cdd0c9a3b002146878fed6fa4840aa90a122c7293efe6ce90f7aeb8bcfa" truffleruby
+  ;;
+*)
+  colorize 1 "Unsupported platform: $platform"
+  return 1
+  ;;
+esac
