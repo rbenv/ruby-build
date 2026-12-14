@@ -30,6 +30,21 @@ rehashed
 OUT
 }
 
+@test "rbenv-install stops when hook discovery fails" {
+  stub rbenv-hooks "install : echo 'could not list install hooks' >&2; exit 23"
+  stub rbenv-rehash "echo rehashed"
+  stub rbenv-version-file "echo .ruby-version"
+  definition="${TMP}/2.0.0"
+  cat > "$definition" <<'OUT'
+echo running build
+OUT
+
+  run rbenv-install "$definition"
+  assert_equal 23 "$status"
+  assert_output "could not list install hooks"
+  [ ! -e "${RBENV_ROOT}/versions/2.0.0" ]
+}
+
 @test "rbenv-uninstall hooks" {
   cat > "${HOOK_PATH}/uninstall.bash" <<OUT
 before_uninstall 'echo before: \$PREFIX'
