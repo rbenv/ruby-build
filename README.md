@@ -159,7 +159,7 @@ Both `rbenv install` and `ruby-build` commands support the `-p/--patch` flag to 
 $ rbenv install --patch 1.9.3-p429 < /path/to/ruby.patch
 
 # applying a patch from HTTP
-$ rbenv install --patch 1.9.3-p429 < <(curl -sSL http://git.io/ruby.patch)
+$ rbenv install --patch 1.9.3-p429 < <(curl -sSL https://example.com/ruby.patch)
 
 # applying multiple patches
 $ cat fix1.patch fix2.patch | rbenv install --patch 1.9.3-p429
