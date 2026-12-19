@@ -1008,6 +1008,11 @@ build_package_artichoke() {
   ln -fs ../airb airb
 }
 
+build_package_zruby() {
+  build_package_copy
+  ln -fs zruby "$PREFIX_PATH/bin/ruby"
+}
+
 remove_windows_files() {
   # shellcheck disable=SC2164
   cd "$PREFIX_PATH"
@@ -1410,7 +1415,7 @@ apply_ruby_patch() {
 
 is_ruby_package() {
   case "$1" in
-  ruby-* | jruby-* | rubinius-* | truffleruby[+-]* | mruby-* | picoruby-* )
+  ruby-* | jruby-* | rubinius-* | truffleruby[+-]* | mruby-* | picoruby-* | zruby-* )
     return 0
     ;;
   *)
