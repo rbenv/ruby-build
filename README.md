@@ -85,6 +85,8 @@ ruby-build ships with definitions for the following Ruby implementations, denote
 
 - `truffleruby+graalvm`: The JVM standalone distribution of TruffleRuby.
 
+- `zruby`: [ZRuby][] is an experimental Ruby implementation written in Zig. Only the latest development build (`zruby-dev`) is available, and only for macOS on Apple silicon.
+
 ### Advanced Usage
 
 #### Custom Build Definitions
@@ -226,4 +228,5 @@ Be sure to include the full build log for build failures.
   [picoruby]: https://github.com/picoruby/picoruby#readme
   [mruby]: https://mruby.org/
   [jruby]: https://www.jruby.org/
+  [zruby]: https://github.com/tenderlove/zruby#readme
   [ruby-install]: https://github.com/postmodern/ruby-install#readme

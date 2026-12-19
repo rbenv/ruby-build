@@ -1292,6 +1292,22 @@ DEF
   assert_success "Running post-install hook"
 }
 
+@test "zruby strategy" {
+  executable "${TMP}/zruby" <<OUT
+#!$BASH
+echo zruby
+OUT
+  cached_tarball "zruby-test" bin/zruby:"$TMP"/zruby lib/zruby/set.rb
+
+  run_inline_definition <<DEF
+install_package "zruby-test" "URL" zruby
+DEF
+  assert_success
+  assert [ -e "$INSTALL_ROOT/lib/zruby/set.rb" ]
+  run "$INSTALL_ROOT/bin/ruby"
+  assert_success "zruby"
+}
+
 @test "non-writable TMPDIR aborts build" {
   export TMPDIR="${TMP}/build"
   mkdir -p "$TMPDIR"

@@ -1,0 +1,10 @@
+platform="$(uname -s)-$(uname -m)"
+case $platform in
+Darwin-arm64)
+  install_package "zruby-dev" "https://github.com/tenderlove/zruby/releases/latest/download/zruby-aarch64-macos.tar.gz" zruby
+  ;;
+*)
+  colorize 1 "Unsupported platform: $platform"
+  return 1
+  ;;
+esac
