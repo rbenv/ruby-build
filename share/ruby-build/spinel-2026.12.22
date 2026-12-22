@@ -1,0 +1,1 @@
+install_package "spinel-2026.12.22" "https://github.com/matz/spinel/releases/download/2026.12.22/spinel-2026.12.22.tar.xz#b6a01c92b7c45aadf6ae3628db3e33897ff32eb80ce9c0bdf5f18a94928792d2" spinel
