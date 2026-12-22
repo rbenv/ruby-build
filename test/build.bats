@@ -1055,6 +1055,40 @@ OUT
   assert [ -e "$INSTALL_ROOT/include/mruby.h" ]
 }
 
+@test "spinel strategy" {
+  # Spinel releases are only distributed as xz-compressed tarballs
+  mkdir -p "$TMP/spinel-2026.11.29" "$RUBY_BUILD_CACHE_PATH"
+  touch "$TMP/spinel-2026.11.29/Makefile"
+  tar cJf "$RUBY_BUILD_CACHE_PATH/spinel-2026.11.29.tar.xz" -C "$TMP" "spinel-2026.11.29"
+
+  stub_make_install
+
+  export MAKE_OPTS="-j 2"
+  run_inline_definition <<DEF
+install_package "spinel-2026.11.29" "https://github.com/matz/spinel/releases/download/2026.11.29/spinel-2026.11.29.tar.xz" spinel
+DEF
+  assert_success
+
+  unstub make
+
+  assert_build_log <<OUT
+make -j 2
+make install PREFIX=$INSTALL_ROOT
+OUT
+}
+
+@test "spinel on FreeBSD uses gmake" {
+  mkdir -p "$TMP/definitions"
+  echo 'echo "MAKE=$MAKE"' > "$TMP/definitions/spinel-2026.11.29"
+
+  stub_repeated uname '-s : echo FreeBSD'
+
+  MAKE='' RUBY_BUILD_DEFINITIONS="$TMP/definitions" run ruby-build spinel-2026.11.29 "$INSTALL_ROOT"
+  assert_success "MAKE=gmake"
+
+  unstub uname
+}
+
 @test "rbx uses bundle then rake" {
   cached_tarball "rubinius-2.0.0" Gemfile configure
 

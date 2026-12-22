@@ -81,6 +81,8 @@ ruby-build ships with definitions for the following Ruby implementations, denote
 
 - `picoruby`: [PicoRuby][] is an alternative mruby implementation for one-chip microcontrollers.
 
+- `spinel`: [Spinel][] is an ahead-of-time compiler that turns a subset of Ruby into native executables. It provides the `spinel` and `spin` commands, but no `ruby` or `irb`.
+
 - `truffleruby`: The Native standalone distribution of [TruffleRuby][], an implementation of Ruby on top of GraalVM's Truffle framework.
 
 - `truffleruby+graalvm`: The JVM standalone distribution of TruffleRuby.
@@ -225,5 +227,6 @@ Be sure to include the full build log for build failures.
   [truffleruby]: https://truffleruby.dev/
   [picoruby]: https://github.com/picoruby/picoruby#readme
   [mruby]: https://mruby.org/
+  [spinel]: https://github.com/matz/spinel#readme
   [jruby]: https://www.jruby.org/
   [ruby-install]: https://github.com/postmodern/ruby-install#readme

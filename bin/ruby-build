@@ -504,6 +504,12 @@ fetch_tarball() {
     fi
     package_filename="${package_filename%.gz}.bz2"
     tar_args="${tar_args/z/j}"
+  elif [ "$package_url" != "${package_url%.xz}" ]; then
+    if ! type -p xz >/dev/null; then
+      echo "warning: xz not found; consider installing the \`xz\` package" >&2
+    fi
+    package_filename="${package_filename%.gz}.xz"
+    tar_args="${tar_args/z/J}"
   fi
 
   if ! reuse_existing_tarball "$package_filename" "$checksum"; then
@@ -922,6 +928,14 @@ build_package_picoruby() {
   if [ -f build/host/bin/picoirb ]; then
     ln -fs picoirb "$PREFIX_PATH/bin/irb"
   fi
+}
+
+# Spinel is an ahead-of-time compiler: it installs `spinel` and `spin`, but
+# nothing that could stand in for the `ruby` or `irb` executables.
+build_package_spinel() {
+  package_option spinel make_install PREFIX="$PREFIX_PATH"
+  # There is no configure script.
+  SPINEL_CONFIGURE=true build_package_standard "$@"
 }
 
 build_package_jruby() {
@@ -1410,7 +1424,7 @@ apply_ruby_patch() {
 
 is_ruby_package() {
   case "$1" in
-  ruby-* | jruby-* | rubinius-* | truffleruby[+-]* | mruby-* | picoruby-* )
+  ruby-* | jruby-* | rubinius-* | truffleruby[+-]* | mruby-* | picoruby-* | spinel-* )
     return 0
     ;;
   *)
@@ -1675,8 +1689,9 @@ if [ -n "$noexec" ]; then
 fi
 
 if [ -z "$MAKE" ]; then
-  if is_freebsd && [[ ${ARGUMENTS[0]} == jruby-* ]]; then
+  if is_freebsd && [[ ${ARGUMENTS[0]} == jruby-* || ${ARGUMENTS[0]} == spinel* ]]; then
     # jruby-launcher requires gmake: https://github.com/ruby/ruby/pull/8591
+    # Spinel's Makefile uses GNU make syntax.
     export MAKE="gmake"
   else
     export MAKE="make"
