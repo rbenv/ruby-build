@@ -1,0 +1,1 @@
+install_package "picoruby-4.1.0" "https://github.com/picoruby/picoruby/releases/download/4.1.0/picoruby-4.1.0.tar.gz#ba327b8f4a54925ba564c61fbbef7a0544ff308ea2a6de1ce4de31095fdb69da" picoruby
