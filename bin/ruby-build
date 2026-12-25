@@ -293,7 +293,7 @@ install_package_using() {
 
   local fetch_args=( "$package_name" "${@:1:$package_type_nargs}" )
   local -a build_steps
-  local arg last_arg
+  local arg last_arg xz_url
 
   for arg in "${@:$(( package_type_nargs + 1 ))}"; do
     if [ "$last_arg" = "--if" ]; then
@@ -303,7 +303,9 @@ install_package_using() {
       else
         "$arg" "$package_name" || return 0
       fi
-    elif [ "$arg" != "--if" ]; then
+    elif [ "$last_arg" = "--xz" ]; then
+      xz_url="$arg"
+    elif [ "$arg" != "--if" ] && [ "$arg" != "--xz" ]; then
       build_steps["${#build_steps[@]}"]="$arg"
     fi
     last_arg="$arg"
@@ -313,7 +315,7 @@ install_package_using() {
   pushd "$BUILD_PATH" >/dev/null
   echo "cd $PWD" >&4
   # fetch_tarball, fetch_git
-  "fetch_${package_type}" "${fetch_args[@]}"
+  "fetch_${package_type}" "${fetch_args[@]}" "$xz_url"
 
   # shellcheck disable=SC2164
   cd "$package_name"
@@ -473,15 +475,45 @@ http_get_wget() {
   log_command wget $WGET_OPTS -O "$2" "$1" 2>&3
 }
 
+# Check that `tar` can read xz archives by listing a tiny, empty one. This is
+# more accurate than looking for `xz` in PATH: GNU tar needs that program, but
+# bsdtar (e.g. on macOS) typically supports the format without it.
+has_xz_support() {
+  printf '%b' \
+    '\0375\0067\0172\0130\0132\0000\0000\0001\0151\0042\0336\0066\0004\0300\0064\0200\0120\0041\0001\0034' \
+    '\0000\0000\0000\0000\0000\0000\0000\0000\0354\0262\0271\0160\0340\0047\0377\0000\0054\0135\0000\0000' \
+    '\0157\0375\0377\0377\0243\0267\0377\0107\0076\0110\0025\0162\0071\0141\0121\0270\0222\0050\0346\0243' \
+    '\0206\0007\0371\0356\0344\0036\0202\0323\0057\0305\0072\0074\0001\0113\0261\0176\0311\0212\0134\0062' \
+    '\0033\0144\0000\0000\0232\0336\0035\0047\0000\0001\0114\0200\0120\0000\0000\0000\0372\0241\0044\0301' \
+    '\0076\0060\0015\0213\0002\0000\0000\0000\0000\0001\0131\0132' \
+    | tar tJf - &>/dev/null
+}
+
+# Decide whether to download the xz variant of a package instead of the gz one.
+use_xz_tarball() {
+  local xz_url="$1"
+  [ -n "$xz_url" ] || return 1
+
+  # A complete mirror URL points to one specific file, so respect its format.
+  if [ -n "$RUBY_BUILD_MIRROR_PACKAGE_URL" ] && [[ $RUBY_BUILD_MIRROR_PACKAGE_URL != *.xz ]]; then
+    return 1
+  fi
+
+  has_xz_support
+}
+
 fetch_tarball() {
   local package_name="$1"
   local package_url="$2"
+  local xz_url="$3"
   local mirror_url
   local checksum
   local extracted_dir
 
   if is_ruby_package "$1" && [ -n "$RUBY_BUILD_TARBALL_OVERRIDE" ]; then
     package_url="$RUBY_BUILD_TARBALL_OVERRIDE"
+  elif use_xz_tarball "$xz_url"; then
+    package_url="$xz_url"
   fi
 
   if [ "$package_url" != "${package_url/\#}" ]; then
@@ -504,6 +536,9 @@ fetch_tarball() {
     fi
     package_filename="${package_filename%.gz}.bz2"
     tar_args="${tar_args/z/j}"
+  elif [ "$package_url" != "${package_url%.xz}" ]; then
+    package_filename="${package_filename%.gz}.xz"
+    tar_args="${tar_args/z/J}"
   fi
 
   if ! reuse_existing_tarball "$package_filename" "$checksum"; then

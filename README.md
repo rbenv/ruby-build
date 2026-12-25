@@ -116,6 +116,14 @@ $ RUBY_BUILD_DEFINITIONS=/path/to/custom/defs rbenv install 3.5-custom          
 
 Check out [default build definitions][definitions] as examples on how to write definition files.
 
+A definition may list an xz-compressed tarball in addition to the gzip one:
+
+```sh
+install_package "ruby-X.Y.Z" "https://example.com/ruby-X.Y.Z.tar.gz#<SHA2>" --xz "https://example.com/ruby-X.Y.Z.tar.xz#<SHA2>" enable_shared standard
+```
+
+The smaller xz tarball is preferred when `tar` on your system can extract it. With GNU tar, that requires the `xz` program. Otherwise, ruby-build downloads the gzip tarball. The gzip tarball is also used if `RUBY_BUILD_MIRROR_PACKAGE_URL` is set to a URL that doesn't end in `.xz`.
+
 #### Custom Build Configuration
 
 The build process may be configured through the following environment variables:
