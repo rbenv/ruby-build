@@ -18,7 +18,7 @@
 #   -6, --ipv6      Resolve names to IPv6 addresses only
 #
 
-RUBY_BUILD_VERSION="20261209"
+RUBY_BUILD_VERSION="20261226"
 
 OLDIFS="$IFS"
 
