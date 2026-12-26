@@ -1,0 +1,2 @@
+install_package "openssl-3.5.9" "https://github.com/openssl/openssl/releases/download/openssl-3.5.9/openssl-3.5.9.tar.gz#603f5602e2eef00d77fbd429d34dcd5822bb301757a1bc9cdb24c670f1eb859a" openssl --if needs_openssl:1.1.1-4.x.x
+install_git "ruby-master" "https://github.com/ruby/ruby.git" "master" autoconf enable_shared standard_install_with_bundled_gems
