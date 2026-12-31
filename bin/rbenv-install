@@ -165,7 +165,8 @@ after_install() {
   after_hooks["${#after_hooks[@]}"]="$hook"
 }
 
-IFS=$'\n' read -d '' -r -a scripts <<<"$(rbenv-hooks install)" || true
+hook_paths="$(rbenv-hooks install)" || exit $?
+IFS=$'\n' read -d '' -r -a scripts <<<"$hook_paths" || true
 # shellcheck disable=SC1090
 for script in "${scripts[@]}"; do source "$script"; done
 
