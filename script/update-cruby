@@ -26,6 +26,18 @@ else
   exit 1
 fi
 
+# Prefer the smaller xz tarball if it was downloaded alongside the gz one.
+xz_args=""
+xz_basename="ruby-${version}.tar.xz"
+if [ -e "$release_directory/$xz_basename" ]; then
+  if command -v sha256sum >/dev/null; then
+    xz_sha256=$(sha256sum "$release_directory/$xz_basename" | cut -d ' ' -f 1)
+  else
+    xz_sha256=$(shasum -a 256 "$release_directory/$xz_basename" | cut -d ' ' -f 1)
+  fi
+  xz_args=" --xz \"${url%.gz}.xz#${xz_sha256}\""
+fi
+
 openssl_url="https://github.com/openssl/openssl/releases/download/openssl-${openssl_version}/openssl-${openssl_version}.tar.gz"
 if command -v sha256sum >/dev/null; then
   openssl_sha256=$(sha256sum "$release_directory/$openssl_basename" | cut -d ' ' -f 1)
@@ -54,5 +66,5 @@ fi
 
 cat > "$file" <<EOS
 install_package "openssl-${openssl_version}" "${openssl_url}#${openssl_sha256}" openssl --if ${needs_openssl}
-install_package "ruby-${version}" "${url}#${sha256}" enable_shared standard
+install_package "ruby-${version}" "${url}#${sha256}"${xz_args} enable_shared standard
 EOS

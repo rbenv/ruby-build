@@ -1,2 +1,2 @@
 install_package "openssl-3.5.9" "https://github.com/openssl/openssl/releases/download/openssl-3.5.9/openssl-3.5.9.tar.gz#603f5602e2eef00d77fbd429d34dcd5822bb301757a1bc9cdb24c670f1eb859a" openssl --if needs_openssl:1.1.1-3.x.x
-install_package "ruby-4.0.0-preview3" "https://cache.ruby-lang.org/pub/ruby/4.0/ruby-4.0.0-preview3.tar.gz#43d0926e776fbd5599adcc7bccb4ccc804e109f402a2068607a2a86562c2cdc0" enable_shared standard
+install_package "ruby-4.0.0-preview3" "https://cache.ruby-lang.org/pub/ruby/4.0/ruby-4.0.0-preview3.tar.gz#43d0926e776fbd5599adcc7bccb4ccc804e109f402a2068607a2a86562c2cdc0" --xz "https://cache.ruby-lang.org/pub/ruby/4.0/ruby-4.0.0-preview3.tar.xz#8d7a503b2c4abcfacf0fa54ac56d37f7dd6d643a3a717661729cabbe947610a6" enable_shared standard
